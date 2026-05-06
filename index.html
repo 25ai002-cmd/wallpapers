@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>WALLVAULT — Premium Wallpapers</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #060810;
+      --surface: #0d1120;
+      --surface2: #141929;
+      --border: rgba(255,255,255,0.07);
+      --accent: #e8ff47;
+      --accent2: #ff4d6d;
+      --accent3: #38bdf8;
+      --text: #f0f2f8;
+      --muted: #6b7280;
+      --card-radius: 16px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      min-height: 100vh;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* Custom cursor */
+    .cursor {
+      position: fixed;
+      width: 12px; height: 12px;
+      background: var(--accent);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: transform 0.1s ease, width 0.2s ease, height 0.2s ease, background 0.2s ease;
+      mix-blend-mode: difference;
+    }
+    .cursor-ring {
+      position: fixed;
+      width: 36px; height: 36px;
+      border: 1.5px solid var(--accent);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: transform 0.15s ease, width 0.3s ease, height 0.3s ease;
+      opacity: 0.6;
+      mix-blend-mode: difference;
+    }
+
+    /* Noise overlay */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+      opacity: 0.025;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* NAV */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 48px;
+      background: linear-gradient(to bottom, rgba(6,8,16,0.95), transparent);
+      backdrop-filter: blur(2px);
+    }
+    .nav-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 28px;
+      letter-spacing: 4px;
+      color: var(--text);
+    }
+    .nav-logo span { color: var(--accent); }
+    .nav-links { display: flex; gap: 36px; list-style: none; }
+    .nav-links a {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 2px;
+      color: var(--muted);
+      text-decoration: none;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--accent); }
+    .nav-cta {
+      background: var(--accent);
+      color: #000;
+      border: none;
+      padding: 10px 24px;
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      cursor: none;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+    .nav-cta:hover { opacity: 0.85; transform: translateY(-1px); }
+
+    /* HERO */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      justify-content: flex-end;
+      padding: 0 48px 80px;
+      overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute; inset: 0;
+      background: 
+        radial-gradient(ellipse 80% 60% at 60% 30%, rgba(56,189,248,0.08), transparent),
+        radial-gradient(ellipse 50% 50% at 20% 70%, rgba(232,255,71,0.06), transparent),
+        radial-gradient(ellipse 40% 40% at 80% 80%, rgba(255,77,109,0.06), transparent);
+      z-index: 0;
+    }
+    .hero-grid {
+      position: absolute; inset: 0; z-index: 0;
+      background-image: 
+        linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+      background-size: 60px 60px;
+      mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.5) 40%, transparent 100%);
+    }
+    .hero-content { position: relative; z-index: 2; max-width: 900px; }
+    .hero-tag {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 4px;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 24px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .hero-tag::before {
+      content: '';
+      width: 32px; height: 1px;
+      background: var(--accent);
+      display: inline-block;
+    }
+    .hero-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(72px, 10vw, 140px);
+      line-height: 0.92;
+      letter-spacing: 2px;
+      margin-bottom: 32px;
+    }
+    .hero-title .line2 { color: var(--accent); }
+    .hero-sub {
+      font-size: 18px;
+      color: var(--muted);
+      max-width: 480px;
+      line-height: 1.7;
+      margin-bottom: 48px;
+    }
+    .hero-actions { display: flex; gap: 16px; align-items: center; }
+    .btn-primary {
+      background: var(--accent);
+      color: #000;
+      border: none;
+      padding: 16px 40px;
+      font-family: 'Space Mono', monospace;
+      font-size: 12px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      cursor: none;
+      font-weight: 700;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(232,255,71,0.25); }
+    .btn-outline {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 16px 40px;
+      font-family: 'Space Mono', monospace;
+      font-size: 12px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      cursor: none;
+      transition: border-color 0.2s, color 0.2s;
+    }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+    .hero-stats {
+      position: absolute;
+      right: 48px; bottom: 80px;
+      display: flex; flex-direction: column; gap: 28px;
+      z-index: 2;
+    }
+    .stat {
+      text-align: right;
+    }
+    .stat-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 42px;
+      color: var(--accent);
+      line-height: 1;
+    }
+    .stat-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    /* SEARCH */
+    .search-section {
+      position: relative; z-index: 10;
+      padding: 0 48px;
+      margin-top: -40px;
+    }
+    .search-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: flex; align-items: center;
+      gap: 16px;
+      padding: 0 24px;
+      max-width: 800px;
+      margin: 0 auto;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .search-bar:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent), 0 8px 32px rgba(232,255,71,0.1);
+    }
+    .search-icon { color: var(--muted); font-size: 18px; flex-shrink: 0; }
+    .search-bar input {
+      flex: 1;
+      background: none;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 16px;
+      font-weight: 300;
+      padding: 20px 0;
+      cursor: none;
+    }
+    .search-bar input::placeholder { color: var(--muted); }
+    .search-filters {
+      display: flex; gap: 8px;
+      border-left: 1px solid var(--border);
+      padding-left: 16px;
+    }
+    .filter-chip {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 1px;
+      padding: 6px 14px;
+      cursor: none;
+      text-transform: uppercase;
+      transition: all 0.2s;
+    }
+    .filter-chip:hover, .filter-chip.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(232,255,71,0.05);
+    }
+
+    /* DEVICE TOGGLE */
+    .device-section {
+      padding: 80px 48px 40px;
+    }
+    .section-header {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      margin-bottom: 40px;
+    }
+    .section-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 48px;
+      letter-spacing: 2px;
+    }
+    .section-sub {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 2px;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    .device-toggle {
+      display: flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 4px;
+      gap: 4px;
+    }
+    .toggle-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 1.5px;
+      padding: 10px 20px;
+      cursor: none;
+      text-transform: uppercase;
+      transition: all 0.2s;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .toggle-btn.active {
+      background: var(--accent);
+      color: #000;
+      font-weight: 700;
+    }
+    .toggle-btn:hover:not(.active) { color: var(--text); }
+
+    /* CATEGORIES */
+    .categories-section { padding: 0 48px 80px; }
+    .categories-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 12px;
+    }
+    .cat-card {
+      position: relative;
+      aspect-ratio: 3/4;
+      overflow: hidden;
+      cursor: none;
+      group: true;
+    }
+    .cat-card:first-child { grid-column: span 2; grid-row: span 2; aspect-ratio: auto; }
+    .cat-card:nth-child(2) { grid-column: span 2; }
+    .cat-card:nth-child(3) { grid-column: span 2; }
+
+    .cat-bg {
+      position: absolute; inset: 0;
+      transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+    .cat-card:hover .cat-bg { transform: scale(1.08); }
+
+    .nature-bg { background: linear-gradient(135deg, #0f4c21 0%, #1a7a3a 30%, #2d9e52 60%, #4ec47a 100%); }
+    .abstract-bg { background: linear-gradient(135deg, #1a0533 0%, #3d0f6e 40%, #7b2dcd 70%, #b75fff 100%); }
+    .space-bg { background: linear-gradient(135deg, #000814 0%, #001d3d 40%, #023e8a 70%, #0077b6 100%); }
+    .minimal-bg { background: linear-gradient(135deg, #1a1a2e 0%, #2d2d4e 50%, #4a4a7e 100%); }
+    .anime-bg { background: linear-gradient(135deg, #ff006e 0%, #fb5607 40%, #ffbe0b 100%); }
+    .city-bg { background: linear-gradient(135deg, #0d0d0d 0%, #1a1a2e 40%, #16213e 70%, #0f3460 100%); }
+    .dark-bg { background: linear-gradient(135deg, #000000 0%, #0a0a0a 50%, #1a1a1a 100%); }
+    .gradient-bg { background: linear-gradient(135deg, #ff0080 0%, #7928ca 50%, #0070f3 100%); }
+    .cars-bg { background: linear-gradient(135deg, #1a0000 0%, #3d0000 40%, #7a0000 70%, #c00000 100%); }
+
+    .cat-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.2) 60%, transparent 100%);
+    }
+    .cat-content {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      padding: 24px 20px;
+    }
+    .cat-emoji { font-size: 28px; margin-bottom: 8px; display: block; }
+    .cat-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 26px;
+      letter-spacing: 2px;
+      display: block;
+      line-height: 1;
+    }
+    .cat-count {
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: rgba(255,255,255,0.5);
+      text-transform: uppercase;
+      margin-top: 4px;
+      display: block;
+    }
+    .cat-card:first-child .cat-name { font-size: 48px; }
+    .cat-card:first-child .cat-emoji { font-size: 48px; }
+    .cat-tag {
+      position: absolute;
+      top: 16px; right: 16px;
+      background: var(--accent);
+      color: #000;
+      font-family: 'Space Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 1.5px;
+      padding: 5px 10px;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    /* Decorative shapes inside category cards */
+    .cat-decor {
+      position: absolute;
+      border-radius: 50%;
+      opacity: 0.15;
+    }
+
+    /* FEATURED */
+    .featured-section { padding: 0 48px 80px; }
+    .wallpaper-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+    .wall-card {
+      position: relative;
+      overflow: hidden;
+      cursor: none;
+      border-radius: 0;
+      background: var(--surface);
+    }
+    .wall-card:nth-child(1) { grid-column: span 2; grid-row: span 2; }
+    .wall-card:nth-child(6) { grid-column: span 2; }
+
+    .wall-thumb {
+      width: 100%;
+      aspect-ratio: 1;
+      display: block;
+      position: relative;
+      overflow: hidden;
+    }
+    .wall-card:nth-child(1) .wall-thumb,
+    .wall-card:nth-child(6) .wall-thumb { aspect-ratio: 16/9; }
+
+    .wall-img {
+      position: absolute; inset: 0;
+      transition: transform 0.5s cubic-bezier(0.25,0.46,0.45,0.94);
+    }
+    .wall-card:hover .wall-img { transform: scale(1.06); }
+
+    /* Unique wallpaper previews using pure CSS */
+    .w1 { background: linear-gradient(135deg, #0f0c29, #302b63, #24243e); }
+    .w1::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 30% 40%, rgba(120,80,255,0.5) 0%, transparent 60%), radial-gradient(circle at 70% 70%, rgba(255,80,180,0.4) 0%, transparent 50%); }
+
+    .w2 { background: linear-gradient(160deg, #0a0e27 0%, #1a2a6c 50%, #b21f1f 100%); }
+    .w2::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at top, rgba(100,150,255,0.3), transparent 70%); }
+
+    .w3 { background: linear-gradient(135deg, #000000 0%, #130f40 100%); }
+    .w3::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 50% 30%, rgba(255,255,255,0.08) 0%, transparent 50%); background-image: radial-gradient(circle, white 1px, transparent 1px); background-size: 30px 30px; opacity: 0.3; }
+
+    .w4 { background: linear-gradient(135deg, #1d2b64, #f8cdda); }
+    .w4::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(255,200,200,0.3), rgba(29,43,100,0.5)); }
+
+    .w5 { background: #000; }
+    .w5::after { content: ''; position: absolute; inset: 0; background: conic-gradient(from 0deg at 50% 50%, #ff0080 0%, #7928ca 25%, #0070f3 50%, #00dfd8 75%, #ff0080 100%); opacity: 0.7; mask-image: radial-gradient(circle, transparent 30%, black 70%); }
+
+    .w6 { background: linear-gradient(135deg, #0d0d0d 0%, #1a3a0d 50%, #0d2a0d 100%); }
+    .w6::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 100%, rgba(100,255,100,0.2), transparent 60%); }
+
+    .w7 { background: radial-gradient(circle at center, #ff6b35 0%, #f7931e 30%, #c0392b 70%, #3d0000 100%); }
+
+    .w8 { background: linear-gradient(to bottom, #0f0c29 0%, #24243e 40%, #302b63 100%); }
+    .w8::after { content: ''; position: absolute; inset: 0; background-image: radial-gradient(circle, rgba(255,255,255,0.5) 1px, transparent 1px); background-size: 20px 20px; }
+
+    .wall-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, transparent 50%);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .wall-card:hover .wall-overlay { opacity: 1; }
+    .wall-actions {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      padding: 20px;
+      transform: translateY(100%);
+      transition: transform 0.3s cubic-bezier(0.25,0.46,0.45,0.94);
+      display: flex; justify-content: space-between; align-items: flex-end;
+    }
+    .wall-card:hover .wall-actions { transform: translateY(0); }
+    .wall-info { flex: 1; }
+    .wall-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 20px;
+      letter-spacing: 1px;
+      display: block;
+    }
+    .wall-meta {
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 1.5px;
+      color: rgba(255,255,255,0.5);
+      text-transform: uppercase;
+      margin-top: 2px;
+      display: block;
+    }
+    .wall-btns { display: flex; gap: 8px; }
+    .icon-btn {
+      width: 38px; height: 38px;
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.15);
+      color: white;
+      display: flex; align-items: center; justify-content: center;
+      cursor: none;
+      backdrop-filter: blur(4px);
+      font-size: 16px;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .icon-btn:hover { background: var(--accent); border-color: var(--accent); color: #000; }
+    .wall-badge {
+      position: absolute; top: 12px; left: 12px;
+      background: rgba(0,0,0,0.6);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(4px);
+      padding: 4px 10px;
+      font-family: 'Space Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    /* COLLECTIONS */
+    .collections-section { padding: 0 48px 80px; }
+    .collections-row { display: flex; gap: 16px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: none; }
+    .collections-row::-webkit-scrollbar { display: none; }
+    .col-card {
+      flex-shrink: 0;
+      width: 320px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      cursor: none;
+      transition: border-color 0.2s, transform 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+    .col-card:hover { border-color: rgba(255,255,255,0.15); transform: translateY(-4px); }
+    .col-preview {
+      height: 180px;
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2px;
+    }
+    .col-prev-item {
+      position: relative;
+      overflow: hidden;
+    }
+    .col-prev-item:first-child { grid-row: span 2; }
+    .col-info { padding: 20px; }
+    .col-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 22px;
+      letter-spacing: 1.5px;
+      margin-bottom: 4px;
+    }
+    .col-count {
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    .col-arrow {
+      position: absolute;
+      top: 20px; right: 20px;
+      color: var(--accent);
+      font-size: 20px;
+      opacity: 0;
+      transform: translateX(-8px);
+      transition: opacity 0.2s, transform 0.2s;
+    }
+    .col-card:hover .col-arrow { opacity: 1; transform: translateX(0); }
+
+    /* DEVICE PREVIEW */
+    .preview-section {
+      padding: 0 48px 120px;
+      display: flex; gap: 80px; align-items: center;
+    }
+    .preview-text { flex: 1; }
+    .preview-tag {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 3px;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+    .preview-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 64px;
+      line-height: 0.95;
+      letter-spacing: 1px;
+      margin-bottom: 24px;
+    }
+    .preview-desc { color: var(--muted); line-height: 1.8; margin-bottom: 40px; max-width: 400px; }
+    .feature-list { list-style: none; display: flex; flex-direction: column; gap: 16px; }
+    .feature-item {
+      display: flex; align-items: center; gap: 16px;
+      font-family: 'Space Mono', monospace;
+      font-size: 12px;
+      letter-spacing: 1px;
+      color: rgba(255,255,255,0.7);
+    }
+    .feature-item::before {
+      content: '';
+      width: 6px; height: 6px;
+      background: var(--accent);
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .preview-devices {
+      flex-shrink: 0;
+      position: relative;
+      width: 400px; height: 500px;
+    }
+    .device-phone {
+      position: absolute;
+      right: 0; top: 0;
+      width: 140px; height: 290px;
+      background: var(--surface2);
+      border: 2px solid rgba(255,255,255,0.12);
+      border-radius: 32px;
+      overflow: hidden;
+      box-shadow: 0 32px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.05);
+    }
+    .device-phone::before {
+      content: '';
+      position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+      width: 40px; height: 6px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 3px;
+      z-index: 2;
+    }
+    .phone-screen {
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+    }
+    .phone-screen::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 30% 40%, rgba(120,80,255,0.5) 0%, transparent 60%), radial-gradient(circle at 70% 70%, rgba(255,80,180,0.4) 0%, transparent 50%); }
+
+    .device-laptop {
+      position: absolute;
+      left: 0; bottom: 0;
+      width: 280px;
+    }
+    .laptop-screen {
+      width: 100%;
+      height: 170px;
+      background: var(--surface2);
+      border: 2px solid rgba(255,255,255,0.12);
+      border-radius: 10px 10px 0 0;
+      overflow: hidden;
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.05);
+    }
+    .laptop-screen-inner {
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, #1d2b64, #f8cdda);
+    }
+    .laptop-screen-inner::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(255,200,200,0.3), rgba(29,43,100,0.5)); }
+    .laptop-base {
+      height: 12px;
+      background: var(--surface2);
+      border-radius: 0 0 4px 4px;
+      border: 2px solid rgba(255,255,255,0.08);
+      border-top: none;
+    }
+
+    /* FOOTER */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 60px 48px 40px;
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 48px;
+      margin-bottom: 48px;
+    }
+    .footer-brand { }
+    .footer-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 32px;
+      letter-spacing: 4px;
+      margin-bottom: 16px;
+    }
+    .footer-logo span { color: var(--accent); }
+    .footer-desc { color: var(--muted); font-size: 14px; line-height: 1.8; max-width: 280px; }
+    .footer-col h4 {
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 3px;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+    .footer-col a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 14px;
+      transition: color 0.2s;
+    }
+    .footer-col a:hover { color: var(--text); }
+    .footer-bottom {
+      display: flex; justify-content: space-between; align-items: center;
+      border-top: 1px solid var(--border);
+      padding-top: 32px;
+    }
+    .footer-copy {
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 1.5px;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    .social-links { display: flex; gap: 16px; }
+    .social-link {
+      width: 36px; height: 36px;
+      border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 14px;
+      transition: all 0.2s;
+      cursor: none;
+    }
+    .social-link:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* MARQUEE */
+    .marquee-wrap {
+      overflow: hidden;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 0;
+      margin-bottom: 80px;
+    }
+    .marquee-track {
+      display: flex;
+      animation: marquee 20s linear infinite;
+      white-space: nowrap;
+    }
+    .marquee-item {
+      display: flex; align-items: center; gap: 24px;
+      padding: 0 32px;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 20px;
+      letter-spacing: 3px;
+      color: var(--muted);
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+    .marquee-dot { width: 6px; height: 6px; background: var(--accent); border-radius: 50%; flex-shrink: 0; }
+    @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+    /* SCROLL ANIMATIONS */
+    .reveal { opacity: 0; transform: translateY(40px); transition: opacity 0.7s ease, transform 0.7s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* TRENDING BADGE */
+    .trending {
+      background: linear-gradient(90deg, var(--accent2), #ff8800);
+      color: #fff;
+      font-family: 'Space Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 1.5px;
+      padding: 4px 10px;
+      text-transform: uppercase;
+    }
+
+    @media (max-width: 900px) {
+      nav { padding: 16px 24px; }
+      .nav-links { display: none; }
+      .hero { padding: 0 24px 60px; }
+      .hero-stats { right: 24px; bottom: 60px; }
+      .search-section { padding: 0 24px; }
+      .device-section, .categories-section, .featured-section,
+      .collections-section, .preview-section, .collections-section { padding-left: 24px; padding-right: 24px; }
+      .categories-grid { grid-template-columns: repeat(2, 1fr); }
+      .cat-card:first-child { grid-column: span 2; }
+      .cat-card:nth-child(2) { grid-column: span 1; }
+      .cat-card:nth-child(3) { grid-column: span 1; }
+      .wallpaper-grid { grid-template-columns: repeat(2, 1fr); }
+      .wall-card:nth-child(1) { grid-column: span 2; }
+      .preview-section { flex-direction: column; padding-bottom: 60px; }
+      .preview-devices { width: 100%; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+      footer { padding: 40px 24px 32px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Custom cursor -->
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-logo">WALL<span>VAULT</span></div>
+    <ul class="nav-links">
+      <li><a href="#categories">Categories</a></li>
+      <li><a href="#featured">Featured</a></li>
+      <li><a href="#collections">Collections</a></li>
+      <li><a href="#devices">Devices</a></li>
+    </ul>
+    <button class="nav-cta">Get Pro</button>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-grid"></div>
+    <div class="hero-content">
+      <div class="hero-tag">Premium Wallpapers</div>
+      <h1 class="hero-title">
+        <span class="line1">DRESS YOUR</span><br/>
+        <span class="line2">SCREEN.</span>
+      </h1>
+      <p class="hero-sub">Thousands of curated wallpapers for every device. 4K quality. Instant download. No watermarks.</p>
+      <div class="hero-actions">
+        <button class="btn-primary" onclick="document.querySelector('#categories').scrollIntoView({behavior:'smooth'})">Explore Library</button>
+        <button class="btn-outline">Random Pick →</button>
+      </div>
+    </div>
+    <div class="hero-stats">
+      <div class="stat">
+        <div class="stat-num">24K+</div>
+        <div class="stat-label">Wallpapers</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">4K</div>
+        <div class="stat-label">Resolution</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">Free</div>
+        <div class="stat-label">Always</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SEARCH -->
+  <section class="search-section">
+    <div class="search-bar">
+      <span class="search-icon">⌕</span>
+      <input type="text" placeholder="Search wallpapers — e.g. 'dark galaxy', 'minimal', 'anime'..." />
+      <div class="search-filters">
+        <button class="filter-chip active">All</button>
+        <button class="filter-chip">Phone</button>
+        <button class="filter-chip">Laptop</button>
+        <button class="filter-chip">4K</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MARQUEE -->
+  <div class="marquee-wrap" style="margin-top: 60px;">
+    <div class="marquee-track">
+      <div class="marquee-item"><span class="marquee-dot"></span>Nature</div>
+      <div class="marquee-item"><span class="marquee-dot"></span>Space</div>
+      <div class="marquee-item"><span class="marquee-dot"></span>Abstract</div>
+      <div class="marquee-item"><span class="marquee-dot"></span>Minimal</div>
+      <div class="marquee-item"><span class="marquee-dot"></span>Anime</div>
+      <div class="marquee-item"><span class="marquee-dot"></span>Dark</div>
+      <div class="marquee-item"><span class="marquee-dot"></span>Gradient</div>
+      <div class="marquee-item"><span class="marquee-dot"></span>Cars</div>
+      <div class="marquee-item"><span class="marquee-dot"></span>Architecture</div>
+      <div class="marquee-item"><span class="marquee-dot"></span>Nature</div>
+      <div class="marquee-item"><span class="marquee-dot"></span>Space</div>
+      <div class="marquee-item"><span class="marquee-dot"></span>Abstract</div>
+      <div class="marquee-item"><span class="marquee-dot"></span>Minimal</div>
+      <div class="marquee-item"><span class="marquee-dot"></span>Anime</div>
+      <div class="marquee-item"><span class="marquee-dot"></span>Dark</div>
+      <div class="marquee-item"><span class="marquee-dot"></span>Gradient</div>
+      <div class="marquee-item"><span class="marquee-dot"></span>Cars</div>
+      <div class="marquee-item"><span class="marquee-dot"></span>Architecture</div>
+    </div>
+  </div>
+
+  <!-- CATEGORIES -->
+  <section id="categories" class="categories-section reveal">
+    <div class="section-header">
+      <div>
+        <div class="section-sub">Browse by</div>
+        <h2 class="section-title">CATEGORIES</h2>
+      </div>
+      <a href="#" style="font-family:'Space Mono',monospace;font-size:11px;letter-spacing:2px;color:var(--accent);text-decoration:none;text-transform:uppercase;">View All →</a>
+    </div>
+    <div class="categories-grid">
+      <div class="cat-card">
+        <div class="cat-bg nature-bg"></div>
+        <div class="cat-decor" style="width:200px;height:200px;top:-50px;right:-50px;background:rgba(255,255,255,0.05);"></div>
+        <div class="cat-overlay"></div>
+        <div class="cat-tag">POPULAR</div>
+        <div class="cat-content">
+          <span class="cat-emoji">🌿</span>
+          <span class="cat-name">Nature</span>
+          <span class="cat-count">4,200+ wallpapers</span>
+        </div>
+      </div>
+      <div class="cat-card">
+        <div class="cat-bg abstract-bg"></div>
+        <div class="cat-overlay"></div>
+        <div class="cat-content">
+          <span class="cat-emoji">🎨</span>
+          <span class="cat-name">Abstract</span>
+          <span class="cat-count">3,100+ wallpapers</span>
+        </div>
+      </div>
+      <div class="cat-card">
+        <div class="cat-bg space-bg"></div>
+        <div class="cat-overlay"></div>
+        <div class="cat-content">
+          <span class="cat-emoji">🚀</span>
+          <span class="cat-name">Space</span>
+          <span class="cat-count">2,800+ wallpapers</span>
+        </div>
+      </div>
+      <div class="cat-card">
+        <div class="cat-bg minimal-bg"></div>
+        <div class="cat-overlay"></div>
+        <div class="cat-content">
+          <span class="cat-emoji">◻</span>
+          <span class="cat-name">Minimal</span>
+          <span class="cat-count">1,900+ wallpapers</span>
+        </div>
+      </div>
+      <div class="cat-card">
+        <div class="cat-bg anime-bg"></div>
+        <div class="cat-overlay"></div>
+        <div class="cat-tag trending">TRENDING</div>
+        <div class="cat-content">
+          <span class="cat-emoji">⛩</span>
+          <span class="cat-name">Anime</span>
+          <span class="cat-count">3,500+ wallpapers</span>
+        </div>
+      </div>
+      <div class="cat-card">
+        <div class="cat-bg city-bg"></div>
+        <div class="cat-overlay"></div>
+        <div class="cat-content">
+          <span class="cat-emoji">🌃</span>
+          <span class="cat-name">City</span>
+          <span class="cat-count">2,200+ wallpapers</span>
+        </div>
+      </div>
+      <div class="cat-card">
+        <div class="cat-bg dark-bg"></div>
+        <div class="cat-overlay"></div>
+        <div class="cat-content">
+          <span class="cat-emoji">🌑</span>
+          <span class="cat-name">Dark</span>
+          <span class="cat-count">2,700+ wallpapers</span>
+        </div>
+      </div>
+      <div class="cat-card">
+        <div class="cat-bg gradient-bg"></div>
+        <div class="cat-overlay"></div>
+        <div class="cat-content">
+          <span class="cat-emoji">🌈</span>
+          <span class="cat-name">Gradient</span>
+          <span class="cat-count">1,600+ wallpapers</span>
+        </div>
+      </div>
+      <div class="cat-card">
+        <div class="cat-bg cars-bg"></div>
+        <div class="cat-overlay"></div>
+        <div class="cat-content">
+          <span class="cat-emoji">🏎</span>
+          <span class="cat-name">Cars</span>
+          <span class="cat-count">1,400+ wallpapers</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DEVICE TOGGLE + FEATURED -->
+  <section id="featured" class="device-section reveal">
+    <div class="section-header">
+      <div>
+        <div class="section-sub">Handpicked</div>
+        <h2 class="section-title">FEATURED</h2>
+      </div>
+      <div class="device-toggle">
+        <button class="toggle-btn active" onclick="toggleDevice(this)">📱 Phone</button>
+        <button class="toggle-btn" onclick="toggleDevice(this)">💻 Laptop</button>
+        <button class="toggle-btn" onclick="toggleDevice(this)">🖥 Desktop</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="featured-section">
+    <div class="wallpaper-grid">
+      <div class="wall-card">
+        <div class="wall-thumb">
+          <div class="wall-img w1"></div>
+        </div>
+        <div class="wall-overlay"></div>
+        <div class="wall-badge">4K ULTRA</div>
+        <div class="wall-actions">
+          <div class="wall-info">
+            <span class="wall-title">COSMIC DRIFT</span>
+            <span class="wall-meta">Space · 3840×2160</span>
+          </div>
+          <div class="wall-btns">
+            <button class="icon-btn" title="Like">♡</button>
+            <button class="icon-btn" title="Download">↓</button>
+          </div>
+        </div>
+      </div>
+      <div class="wall-card">
+        <div class="wall-thumb">
+          <div class="wall-img w2"></div>
+        </div>
+        <div class="wall-overlay"></div>
+        <div class="wall-actions">
+          <div class="wall-info">
+            <span class="wall-title">DEEP BLUE</span>
+            <span class="wall-meta">Abstract · 1920×1080</span>
+          </div>
+          <div class="wall-btns">
+            <button class="icon-btn">♡</button>
+            <button class="icon-btn">↓</button>
+          </div>
+        </div>
+      </div>
+      <div class="wall-card">
+        <div class="wall-thumb">
+          <div class="wall-img w3"></div>
+        </div>
+        <div class="wall-overlay"></div>
+        <div class="wall-actions">
+          <div class="wall-info">
+            <span class="wall-title">STARFIELD</span>
+            <span class="wall-meta">Space · 1080×1920</span>
+          </div>
+          <div class="wall-btns">
+            <button class="icon-btn">♡</button>
+            <button class="icon-btn">↓</button>
+          </div>
+        </div>
+      </div>
+      <div class="wall-card">
+        <div class="wall-thumb">
+          <div class="wall-img w4"></div>
+        </div>
+        <div class="wall-overlay"></div>
+        <div class="wall-badge">NEW</div>
+        <div class="wall-actions">
+          <div class="wall-info">
+            <span class="wall-title">DAWN BREAK</span>
+            <span class="wall-meta">Nature · 1080×1920</span>
+          </div>
+          <div class="wall-btns">
+            <button class="icon-btn">♡</button>
+            <button class="icon-btn">↓</button>
+          </div>
+        </div>
+      </div>
+      <div class="wall-card">
+        <div class="wall-thumb">
+          <div class="wall-img w5"></div>
+        </div>
+        <div class="wall-overlay"></div>
+        <div class="wall-actions">
+          <div class="wall-info">
+            <span class="wall-title">SPECTRUM</span>
+            <span class="wall-meta">Gradient · 1080×1920</span>
+          </div>
+          <div class="wall-btns">
+            <button class="icon-btn">♡</button>
+            <button class="icon-btn">↓</button>
+          </div>
+        </div>
+      </div>
+      <div class="wall-card">
+        <div class="wall-thumb">
+          <div class="wall-img w6"></div>
+        </div>
+        <div class="wall-overlay"></div>
+        <div class="wall-actions">
+          <div class="wall-info">
+            <span class="wall-title">NEON FOREST</span>
+            <span class="wall-meta">Nature · 3840×2160</span>
+          </div>
+          <div class="wall-btns">
+            <button class="icon-btn">♡</button>
+            <button class="icon-btn">↓</button>
+          </div>
+        </div>
+      </div>
+      <div class="wall-card">
+        <div class="wall-thumb">
+          <div class="wall-img w7"></div>
+        </div>
+        <div class="wall-overlay"></div>
+        <div class="wall-actions">
+          <div class="wall-info">
+            <span class="wall-title">EMBER</span>
+            <span class="wall-meta">Abstract · 1080×1920</span>
+          </div>
+          <div class="wall-btns">
+            <button class="icon-btn">♡</button>
+            <button class="icon-btn">↓</button>
+          </div>
+        </div>
+      </div>
+      <div class="wall-card">
+        <div class="wall-thumb">
+          <div class="wall-img w8"></div>
+        </div>
+        <div class="wall-overlay"></div>
+        <div class="wall-actions">
+          <div class="wall-info">
+            <span class="wall-title">NIGHT SKY</span>
+            <span class="wall-meta">Space · 1080×1920</span>
+          </div>
+          <div class="wall-btns">
+            <button class="icon-btn">♡</button>
+            <button class="icon-btn">↓</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COLLECTIONS -->
+  <section id="collections" class="collections-section reveal">
+    <div class="section-header">
+      <div>
+        <div class="section-sub">Curated sets</div>
+        <h2 class="section-title">COLLECTIONS</h2>
+      </div>
+    </div>
+    <div class="collections-row">
+      <div class="col-card">
+        <div class="col-preview">
+          <div class="col-prev-item" style="background:linear-gradient(135deg,#000814,#023e8a);"></div>
+          <div class="col-prev-item" style="background:linear-gradient(135deg,#0f0c29,#302b63);"></div>
+          <div class="col-prev-item" style="background:linear-gradient(135deg,#000000,#130f40);"></div>
+        </div>
+        <div class="col-info">
+          <div class="col-name">NIGHT VIBES</div>
+          <div class="col-count">24 wallpapers</div>
+        </div>
+        <div class="col-arrow">→</div>
+      </div>
+      <div class="col-card">
+        <div class="col-preview">
+          <div class="col-prev-item" style="background:linear-gradient(135deg,#0f4c21,#4ec47a);"></div>
+          <div class="col-prev-item" style="background:linear-gradient(135deg,#1d4e2a,#72e086);"></div>
+          <div class="col-prev-item" style="background:linear-gradient(135deg,#003d1a,#3caf5e);"></div>
+        </div>
+        <div class="col-info">
+          <div class="col-name">EARTH TONES</div>
+          <div class="col-count">18 wallpapers</div>
+        </div>
+        <div class="col-arrow">→</div>
+      </div>
+      <div class="col-card">
+        <div class="col-preview">
+          <div class="col-prev-item" style="background:linear-gradient(135deg,#ff006e,#fb5607);"></div>
+          <div class="col-prev-item" style="background:linear-gradient(135deg,#ff8800,#ffbe0b);"></div>
+          <div class="col-prev-item" style="background:linear-gradient(135deg,#c00000,#ff4500);"></div>
+        </div>
+        <div class="col-info">
+          <div class="col-name">FIRE PACK</div>
+          <div class="col-count">31 wallpapers</div>
+        </div>
+        <div class="col-arrow">→</div>
+      </div>
+      <div class="col-card">
+        <div class="col-preview">
+          <div class="col-prev-item" style="background:linear-gradient(135deg,#1a0533,#b75fff);"></div>
+          <div class="col-prev-item" style="background:linear-gradient(135deg,#200a40,#9900ff);"></div>
+          <div class="col-prev-item" style="background:linear-gradient(135deg,#0d0026,#7c00d9);"></div>
+        </div>
+        <div class="col-info">
+          <div class="col-name">ULTRA VIOLET</div>
+          <div class="col-count">22 wallpapers</div>
+        </div>
+        <div class="col-arrow">→</div>
+      </div>
+      <div class="col-card">
+        <div class="col-preview">
+          <div class="col-prev-item" style="background:linear-gradient(135deg,#e0e0e0,#ffffff);"></div>
+          <div class="col-prev-item" style="background:linear-gradient(135deg,#d0d0d0,#f0f0f0);"></div>
+          <div class="col-prev-item" style="background:linear-gradient(135deg,#c8c8c8,#e8e8e8);"></div>
+        </div>
+        <div class="col-info">
+          <div class="col-name">CLEAN WHITE</div>
+          <div class="col-count">16 wallpapers</div>
+        </div>
+        <div class="col-arrow">→</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DEVICE PREVIEW -->
+  <section id="devices" class="preview-section reveal">
+    <div class="preview-text">
+      <div class="preview-tag">Built For Every Screen</div>
+      <h2 class="preview-title">PHONE &<br/>LAPTOP<br/>READY</h2>
+      <p class="preview-desc">Every wallpaper is available in multiple resolutions, perfectly sized for your specific device. From iPhone 15 Pro to MacBook Pro — we've got you covered.</p>
+      <ul class="feature-list">
+        <li class="feature-item">iPhone 15 Pro / Plus / Max formats</li>
+        <li class="feature-item">Android — all aspect ratios</li>
+        <li class="feature-item">MacBook Retina & Pro Display XDR</li>
+        <li class="feature-item">Windows 4K & ultrawide monitors</li>
+        <li class="feature-item">Live wallpaper variants (Pro)</li>
+      </ul>
+    </div>
+    <div class="preview-devices">
+      <div class="device-phone">
+        <div class="phone-screen"></div>
+      </div>
+      <div class="device-laptop">
+        <div class="laptop-screen">
+          <div class="laptop-screen-inner"></div>
+        </div>
+        <div class="laptop-base"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="footer-logo">WALL<span>VAULT</span></div>
+        <p class="footer-desc">The largest curated collection of premium wallpapers for phones and laptops. Free forever.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Discover</h4>
+        <ul>
+          <li><a href="#">Featured</a></li>
+          <li><a href="#">Trending</a></li>
+          <li><a href="#">New Uploads</a></li>
+          <li><a href="#">Collections</a></li>
+          <li><a href="#">4K Gallery</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Devices</h4>
+        <ul>
+          <li><a href="#">iPhone</a></li>
+          <li><a href="#">Android</a></li>
+          <li><a href="#">MacBook</a></li>
+          <li><a href="#">Windows</a></li>
+          <li><a href="#">iPad / Tablet</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="#">About</a></li>
+          <li><a href="#">Submit Art</a></li>
+          <li><a href="#">Pro Plan</a></li>
+          <li><a href="#">API</a></li>
+          <li><a href="#">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-copy">© 2026 WallVault — Free Forever</div>
+      <div class="social-links">
+        <a href="#" class="social-link">𝕏</a>
+        <a href="#" class="social-link">in</a>
+        <a href="#" class="social-link">ig</a>
+        <a href="#" class="social-link">▶</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Custom cursor
+    const cursor = document.getElementById('cursor');
+    const ring = document.getElementById('cursorRing');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+    document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; cursor.style.left = mx + 'px'; cursor.style.top = my + 'px'; });
+    function animateRing() { rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12; ring.style.left = rx + 'px'; ring.style.top = ry + 'px'; requestAnimationFrame(animateRing); }
+    animateRing();
+    document.querySelectorAll('a, button, .cat-card, .wall-card, .col-card').forEach(el => {
+      el.addEventListener('mouseenter', () => { cursor.style.width = '20px'; cursor.style.height = '20px'; ring.style.width = '56px'; ring.style.height = '56px'; });
+      el.addEventListener('mouseleave', () => { cursor.style.width = '12px'; cursor.style.height = '12px'; ring.style.width = '36px'; ring.style.height = '36px'; });
+    });
+
+    // Filter chips
+    document.querySelectorAll('.filter-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-chip').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      });
+    });
+
+    // Device toggle
+    function toggleDevice(btn) {
+      document.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    // Scroll reveal
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add('visible'); } });
+    }, { threshold: 0.1 });
+    reveals.forEach(el => observer.observe(el));
+
+    // Like button toggle
+    document.querySelectorAll('.icon-btn').forEach(btn => {
+      if (btn.title === 'Like') {
+        btn.addEventListener('click', () => {
+          btn.textContent = btn.textContent === '♡' ? '♥' : '♡';
+          btn.style.color = btn.textContent === '♥' ? '#ff4d6d' : '';
+        });
+      }
+    });
+  </script>
+</body>
+</html>
